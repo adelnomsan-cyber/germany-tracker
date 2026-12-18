@@ -379,6 +379,21 @@ input[type="date"], input[type="month"] { direction: ltr; text-align: start; }
 .muted { color: var(--ink-soft); }
 .nowrap { white-space: nowrap; }
 
+/* زر عنوان السجل (في الجدول وفي البطاقات) */
+.t-title, .rc-title {
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--navy);
+  text-align: start;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
 /* ============ بطاقات الهاتف ============ */
 .record-cards { display: none; gap: 10px; }
 .record-card {
