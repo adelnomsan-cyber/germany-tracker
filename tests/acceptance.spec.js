@@ -64,7 +64,7 @@ async function selectRows(token) {
 
 /* ---------- مساعدات الواجهة ---------- */
 async function signInUI(page, email = EMAIL) {
-  await page.goto("/");
+  await page.goto("./");
   await expect(page.getByTestId("auth-screen")).toBeVisible();
   await page.getByTestId("auth-email").fill(email);
   await page.getByTestId("auth-password").fill(PASSWORD);
@@ -164,7 +164,7 @@ test("١) الحفظ والخصوصية: الإضافة والتعديل يظه�
   // زائر بلا تسجيل دخول: لا سجلات ولا وصول للبيانات
   const ctx3 = await browser.newContext();
   const page3 = await ctx3.newPage();
-  await page3.goto("/");
+  await page3.goto("./");
   await expect(page3.getByTestId("auth-screen")).toBeVisible();
   await expect(page3.getByTestId("app")).toBeHidden();
   await expect(page3.getByText("Nord Beispiel")).toHaveCount(0);
