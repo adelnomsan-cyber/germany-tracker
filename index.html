@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<title>مسار / فرص ألمانيا — متابعة فرص العمل والتدريب</title>
+<meta name="description" content="موقع عربي شخصي لمتابعة فرص العمل والتدريب المهني (Ausbildung) في ألمانيا: لوحة، جدول متابعة، فلاتر، ومقارنة." />
+<link rel="stylesheet" href="assets/styles.css" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f2942'/%3E%3Ctext x='16' y='22' font-size='16' text-anchor='middle' fill='%23e8f5f0'%3E%D9%85%3C/text%3E%3C/svg%3E" />
+</head>
+<body>
+
+<!-- ============ شاشة الدخول ============ -->
+<section id="auth-screen" class="auth-screen" hidden data-testid="auth-screen">
+  <div class="auth-card">
+    <p class="auth-kicker">مسار / فرص ألمانيا</p>
+    <h1 class="auth-title">متابعة فرص العمل والتدريب في ألمانيا</h1>
+    <p class="auth-sub">سجلّك الشخصي محفوظ في حسابك. سجّل الدخول للمتابعة من أي جهاز.</p>
+
+    <form id="auth-form" class="auth-form" novalidate>
+      <div class="field">
+        <label for="auth-email">البريد الإلكتروني</label>
+        <input id="auth-email" name="email" type="email" autocomplete="username" dir="ltr" required data-testid="auth-email" />
+      </div>
+      <div class="field">
+        <label for="auth-password">كلمة المرور</label>
+        <input id="auth-password" name="password" type="password" autocomplete="current-password" dir="ltr" required minlength="6" data-testid="auth-password" />
+      </div>
+      <p id="auth-error" class="form-error" role="alert" hidden data-testid="auth-error"></p>
+      <button type="submit" id="auth-submit" class="btn btn-primary btn-block" data-testid="auth-submit">دخول</button>
+      <button type="button" id="auth-toggle" class="btn btn-link btn-block" data-testid="auth-toggle">ليس لديك حساب؟ أنشئ حسابًا جديدًا</button>
+    </form>
+    <p class="auth-note">الموقع يبدأ بسجل فارغ. تُضاف الفرص من روابط إعلاناتها.</p>
+  </div>
+</section>
+
+<!-- ============ التطبيق ============ -->
+<div id="app" class="app" hidden data-testid="app">
+
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-kicker">مسار / فرص ألمانيا</span>
+      <h1 class="brand-title">متابعة فرص العمل والتدريب في ألمانيا</h1>
+    </div>
+    <div class="user-box">
+      <span id="user-email" class="user-email" dir="ltr" data-testid="user-email"></span>
+      <button id="btn-signout" class="btn btn-ghost btn-sm" data-testid="signout">خروج</button>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="btn-add" class="btn btn-primary" data-testid="add-opportunity">إضافة فرصة</button>
+
+    <div class="track-toggle" role="tablist" aria-label="المسار" id="track-toggle">
+      <button role="tab" data-track="all" class="is-active" data-testid="track-all">الكل</button>
+      <button role="tab" data-track="work" data-testid="track-work">العمل</button>
+      <button role="tab" data-track="training" data-testid="track-training">التدريب المهني</button>
+    </div>
+
+    <div class="toolbar-end">
+      <button id="btn-export" class="btn btn-ghost btn-sm" data-testid="export-backup" title="تنزيل نسخة احتياطية JSON">نسخة احتياطية</button>
+      <button id="btn-import" class="btn btn-ghost btn-sm" data-testid="import-backup" title="استعادة من ملف JSON">استعادة</button>
+      <input id="import-input" type="file" accept="application/json,.json" hidden data-testid="import-input" />
+    </div>
+  </div>
+
+  <!-- اللوحة الرئيسية -->
+  <section class="dashboard" aria-labelledby="dash-heading">
+    <h2 id="dash-heading" class="sr-only">اللوحة الرئيسية</h2>
+    <div class="stats" id="stats" data-testid="stats"></div>
+
+    <div class="panel today-panel">
+      <div class="panel-head">
+        <h3>قائمة اليوم</h3>
+        <span class="panel-hint">متابعات مستحقة ومواعيد تقديم قريبة</span>
+      </div>
+      <div id="today-body" data-testid="today-list"></div>
+    </div>
+  </section>
+
+  <!-- الفلاتر والجدول -->
+  <section class="records" aria-labelledby="records-heading">
+    <h2 id="records-heading" class="sr-only">جدول المتابعة</h2>
+
+    <div class="filters" id="filters" data-testid="filters"></div>
+
+    <div class="results-bar">
+      <span id="results-count" class="results-count" data-testid="results-count"></span>
+      <button id="btn-clear-filters" class="btn btn-ghost btn-sm" data-testid="clear-filters">مسح الفلاتر</button>
+    </div>
+
+    <div id="table-wrap" class="table-wrap" data-testid="table-wrap">
+      <table id="records-table" class="records-table">
+        <thead id="records-head"></thead>
+        <tbody id="records-body"></tbody>
+      </table>
+    </div>
+
+    <div id="cards-wrap" class="record-cards" data-testid="cards-wrap"></div>
+
+    <div id="empty-state" class="empty-state" hidden data-testid="empty-state"></div>
+  </section>
+
+  <div id="compare-bar" class="compare-bar" hidden data-testid="compare-bar"></div>
+</div>
+
+<!-- ============ النوافذ ============ -->
+<dialog id="form-dialog" class="dialog dialog-wide" data-testid="form-dialog">
+  <form id="opportunity-form" class="dialog-form" novalidate>
+    <header class="dialog-head">
+      <h2 id="form-title">إضافة فرصة</h2>
+      <button type="button" class="btn-close" data-close-dialog aria-label="إغلاق">✕</button>
+    </header>
+    <div class="dialog-body" id="form-fields"></div>
+    <p id="form-error" class="form-error" role="alert" hidden data-testid="form-error"></p>
+    <footer class="dialog-foot">
+      <button type="button" class="btn btn-ghost" data-close-dialog data-testid="form-cancel">إلغاء</button>
+      <button type="submit" class="btn btn-primary" data-testid="form-save">حفظ</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="detail-dialog" class="dialog dialog-wide" data-testid="detail-dialog">
+  <div class="dialog-form">
+    <header class="dialog-head">
+      <h2 id="detail-title">تفاصيل الفرصة</h2>
+      <button type="button" class="btn-close" data-close-dialog aria-label="إغلاق">✕</button>
+    </header>
+    <div class="dialog-body" id="detail-body"></div>
+    <footer class="dialog-foot" id="detail-foot"></footer>
+  </div>
+</dialog>
+
+<dialog id="status-dialog" class="dialog" data-testid="status-dialog">
+  <form id="status-form" class="dialog-form">
+    <header class="dialog-head">
+      <h2>تغيير الحالة</h2>
+      <button type="button" class="btn-close" data-close-dialog aria-label="إغلاق">✕</button>
+    </header>
+    <div class="dialog-body" id="status-fields"></div>
+    <p id="status-error" class="form-error" role="alert" hidden></p>
+    <footer class="dialog-foot">
+      <button type="button" class="btn btn-ghost" data-close-dialog>إلغاء</button>
+      <button type="submit" class="btn btn-primary" data-testid="status-save">حفظ الحالة</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="followup-dialog" class="dialog" data-testid="followup-dialog">
+  <form id="followup-form" class="dialog-form">
+    <header class="dialog-head">
+      <h2>إنجاز المتابعة</h2>
+      <button type="button" class="btn-close" data-close-dialog aria-label="إغلاق">✕</button>
+    </header>
+    <div class="dialog-body" id="followup-fields"></div>
+    <footer class="dialog-foot">
+      <button type="button" class="btn btn-ghost" data-close-dialog>إلغاء</button>
+      <button type="submit" class="btn btn-primary" data-testid="followup-save">حفظ</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="compare-dialog" class="dialog dialog-wide" data-testid="compare-dialog">
+  <div class="dialog-form">
+    <header class="dialog-head">
+      <h2>مقارنة الفرص</h2>
+      <button type="button" class="btn-close" data-close-dialog aria-label="إغلاق">✕</button>
+    </header>
+    <div class="dialog-body" id="compare-body"></div>
+  </div>
+</dialog>
+
+<div id="toast" class="toast" hidden role="status" data-testid="toast"></div>
+
+<script src="assets/config.js"></script>
+<script type="module" src="assets/app.js"></script>
+</body>
+</html>
