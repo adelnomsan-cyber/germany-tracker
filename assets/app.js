@@ -1334,6 +1334,58 @@ async function exportBackup() {
   }
 }
 
+/* تصدير ما تراه في الجدول إلى CSV يفتح في Excel أو Sheets مباشرة */
+const CSV_COLUMNS = [
+  ["المسمى", (o) => o.title],
+  ["الشركة", (o) => o.company],
+  ["المدينة", (o) => o.city],
+  ["المسار", (o) => TRACKS[o.track] || o.track],
+  ["آخر موعد", (o) => o.deadline],
+  ["بداية التدريب", (o) => o.training_start],
+  ["الألمانية", (o) => GERMAN[o.german_level] || o.german_level],
+  ["نص شرط الألمانية", (o) => o.german_text],
+  ["التقديم من الخارج", (o) => ABROAD[o.abroad] || o.abroad],
+  ["الملاءمة", (o) => SUITABILITY[o.suitability] || o.suitability],
+  ["الحالة", (o) => STATUS[o.status] || o.status],
+  ["تاريخ التقديم", (o) => o.applied_on],
+  ["المتابعة التالية", (o) => o.next_follow_up],
+  ["الخطوة المقبلة", (o) => o.next_step],
+  ["ملاحظات", (o) => o.notes],
+  ["الرابط", (o) => o.url],
+];
+
+/* خلية CSV: اقتباس مزدوج دائمًا، وعلامة بادئة تحيّد صيغ الجداول (= + - @). */
+function csvCell(value) {
+  let text = value === null || value === undefined ? "" : String(value);
+  if (/^[=+\-@\t\r]/.test(text)) text = "'" + text;
+  return `"${text.replace(/"/g, '""')}"`;
+}
+
+async function exportCsv() {
+  try {
+    const rows = visibleRecords(todayBerlin());
+    if (!rows.length) {
+      toast("لا توجد سجلات ظاهرة لتصديرها. عدّل الفلاتر أو أضف فرصة.");
+      return;
+    }
+    const lines = [CSV_COLUMNS.map(([header]) => csvCell(header)).join(",")];
+    for (const record of rows) {
+      lines.push(CSV_COLUMNS.map(([, read]) => csvCell(read(record))).join(","));
+    }
+    /* BOM حتى يقرأ Excel العربية بترميز صحيح */
+    const blob = new Blob(["\uFEFF" + lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `germany-tracker-${todayBerlin()}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    toast(`تم تنزيل ${rows.length} صفًا بصيغة CSV.`);
+  } catch (e) {
+    toast("تعذّر تصدير CSV: " + (e.message || ""));
+  }
+}
+
 async function importBackup(file) {
   try {
     const text = await file.text();
@@ -1451,6 +1503,7 @@ function wireEvents() {
     showAuth();
   });
   el("#btn-export").addEventListener("click", exportBackup);
+  el("#btn-csv").addEventListener("click", exportCsv);
   el("#btn-import").addEventListener("click", () => el("#import-input").click());
   el("#import-input").addEventListener("change", (e) => {
     const f = e.target.files?.[0];

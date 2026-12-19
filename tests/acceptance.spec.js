@@ -359,3 +359,38 @@ test("٦) عزل الحسابات: مستخدم آخر لا يقرأ ولا يع
   await expect(page.locator("#records-body")).not.toContainText("Private Row A");
   await ctx.close();
 });
+
+
+test("تصدير CSV ينزّل الصفوف الظاهرة بأعمدة عربية وبترميز يقرأه Excel", async ({ page }) => {
+  await signInUI(page);
+  await addOpportunity(page, {
+    track: "training",
+    title: "Fachinformatiker/in für Anwendungsentwicklung",
+    company: "Siemens AG",
+    url: `https://example.com/csv-${Date.now()}`,
+    city: "München",
+    status: "applied",
+    appliedOn: "2026-12-10",
+    suitability: "suitable",
+    nextStep: "=SUM(A1)",
+  });
+
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("export-csv").click(),
+  ]);
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  const buffer = Buffer.concat(chunks);
+
+  expect(buffer.subarray(0, 3).toString("hex")).toBe("efbbbf"); // BOM لقراءة العربية في Excel
+  const text = buffer.toString("utf8").replace(/^\uFEFF/, "");
+  const [header, ...rows] = text.trim().split("\r\n");
+  expect(header).toContain('"المسمى"');
+  expect(header).toContain('"الحالة"');
+  expect(rows.join("\n")).toContain("Siemens AG");
+  expect(rows.join("\n")).toContain("تم التقديم");
+  expect(rows.join("\n")).toContain("'=SUM(A1)"); // صيغة محيَّدة قبل أن ينفّذها Excel
+  expect(download.suggestedFilename()).toMatch(/^germany-tracker-\d{4}-\d{2}-\d{2}\.csv$/);
+});
